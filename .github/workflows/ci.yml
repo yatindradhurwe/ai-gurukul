@@ -1,39 +1,51 @@
 name: CI
 on:
-  push:
+  push: { branches: [main] }
   pull_request:
-
+permissions: { contents: read }
 jobs:
-  test:
+  service:
+    name: ${{ matrix.service }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: core-service
+            migration_url: ""
+          - service: school-service
+            migration_url: postgresql+psycopg://school_owner:school_owner@localhost:5432/school
+    defaults: { run: { working-directory: "${{ matrix.service }}" } }
     services:
       postgres:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: gurukul_test
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
         ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/gurukul_test
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: "${{ matrix.service }}/requirements*.txt" }
+      - run: pip install -r requirements-dev.txt
+      - run: psql postgresql://postgres:postgres@localhost:5432/postgres -f deploy/init-db.sql
+      - run: ruff check .
+      - run: python scripts/export_docs.py --check
+      - name: Check the database migrations
+        run: |
+          if [ -n "$MIGRATION_URL" ]; then export MIGRATION_DATABASE_URL="$MIGRATION_URL"; fi
+          alembic upgrade head && alembic check
+        env: { MIGRATION_URL: "${{ matrix.migration_url }}" }
+      - run: pytest -q
+  website:
+    name: kwark-lms
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: kwark-lms/apps/web } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+        with: { node-version: 22, cache: npm, cache-dependency-path: kwark-lms/apps/web/package-lock.json }
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
-      # Managed hosting usually gives a plain database user (no superuser, no
-      # CREATEROLE). Run the whole suite again as such a user.
-      - name: Test as a restricted database user
-        env:
-          PGPASSWORD: postgres
-        run: |
-          psql -h localhost -U postgres -c "CREATE ROLE hostuser LOGIN PASSWORD 'hostpass' NOSUPERUSER NOCREATEROLE NOCREATEDB NOBYPASSRLS"
-          psql -h localhost -U postgres -c "CREATE DATABASE gurukul_restricted_test OWNER hostuser"
-          TEST_DATABASE_URL=postgres://hostuser:hostpass@localhost:5432/gurukul_restricted_test npm test
+      - run: npm run lint
       - run: npm run build
+        env: { NEXT_PUBLIC_LIVE: "1" }

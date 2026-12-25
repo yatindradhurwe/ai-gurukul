@@ -1,7 +1,5 @@
-node_modules/
-dist/
-.env
-*.log
-coverage/
 .DS_Store
-*.tsbuildinfo
+*.log
+.env
+node_modules/
+__pycache__/

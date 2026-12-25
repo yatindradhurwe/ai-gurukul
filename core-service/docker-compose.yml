@@ -1,0 +1,53 @@
+# The whole platform on one computer, for development.
+# Expects the three folders side by side: core-service, school-service, kwark-lms.
+#
+#   docker compose up --build                 then open http://localhost:3000
+#   docker compose run --rm demo              fills the sample school (once, optional)
+name: ai-gurukul
+
+x-core-env: &core-env
+  ENVIRONMENT: development
+  DATABASE_URL: postgresql+psycopg://core_app:core_app@db:5432/core
+  SCHOOL_SERVICE_URL: http://school:8002
+  WEB_URL: http://localhost:3000
+  TRUSTED_PROXY_COUNT: 1
+x-school-env: &school-env
+  ENVIRONMENT: development
+  DATABASE_URL: postgresql+psycopg://school_app:school_app@db:5432/school
+  MIGRATION_DATABASE_URL: postgresql+psycopg://school_owner:school_owner@db:5432/school
+  CORE_URL: http://core:8001
+  WEB_URL: http://localhost:3000
+  TRUSTED_PROXY_COUNT: 1
+
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_PASSWORD: postgres }
+    volumes: ["db:/var/lib/postgresql/data", "./deploy/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck: { test: ["CMD-SHELL", "psql -U postgres -h 127.0.0.1 -lqt | grep -q school_test"], interval: 3s, retries: 30 }
+  core:
+    build: .
+    environment: *core-env
+    command: sh -c "alembic upgrade head && python -m app.seed --demo && exec uvicorn app.main:app --host 0.0.0.0 --port 8001"
+    volumes: ["keys:/srv/keys"]
+    ports: ["127.0.0.1:8001:8001"]
+    depends_on: { db: { condition: service_healthy } }
+  school:
+    build: ../school-service
+    environment: *school-env
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8002"
+    ports: ["127.0.0.1:8002:8002"]
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    build: { context: ../kwark-lms/apps/web, args: { NEXT_PUBLIC_LIVE: "1" } }
+    environment: { CORE_URL: "http://core:8001", SCHOOL_URL: "http://school:8002" }
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: { core: { condition: service_healthy }, school: { condition: service_healthy } }
+  demo:
+    build: ../school-service
+    profiles: [demo]
+    command: python scripts/demo.py http://core:8001 http://school:8002
+    depends_on: { core: { condition: service_healthy }, school: { condition: service_healthy } }
+
+volumes: { db: {}, keys: {} }
