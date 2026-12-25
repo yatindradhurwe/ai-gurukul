@@ -1,4 +1,4 @@
-# kwark-lms · AI Gurukul
+# AI Gurukul website
 
 AI-enabled LMS, school ERP and course marketplace for Kwark Technologies Pvt. Ltd.
 
@@ -15,7 +15,6 @@ This folder holds the web app: every panel and screen. By default it runs as a *
 Needs Node.js 20 or later.
 
 ```bash
-cd apps/web
 npm install
 npm run dev        # http://localhost:3000
 ```
@@ -36,7 +35,7 @@ Open `/` to pick a role. Every screen's footer lists the feature IDs (from the f
 ## Folder layout
 
 ```
-apps/web/src/
+src/
   app/                      routes: / (role picker), /login, /forgot-password, /apply, /verify, /[panel]/[[...slug]]
   components/
     ui.tsx                  design system: Button, Card, Stat, DataTable, Tabs, Drawer, Modal, form fields, Badge…

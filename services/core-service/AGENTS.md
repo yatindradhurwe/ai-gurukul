@@ -7,8 +7,8 @@ Read this before changing code here. It is written for people and for AI coding 
 The core of the platform. It owns identity, schools, licences, permissions, consent and the activity log. Other services never store passwords or decide who somebody is.
 
 ```
-browser ─> kwark-lms (Next.js, /api/core/* and /api/school/*) ─┬─> core-service :8001 ─> database "core"
-                                                                └─> school-service :8002 ─> database "school"
+browser ─> apps/web (Next.js, /api/core/* and /api/school/*) ─┬─> core-service :8001 ─> database "core"
+                                                               └─> school-service :8002 ─> database "school"
 school-service ─> core-service /v1/internal/*  (service token)
 ```
 
@@ -48,7 +48,7 @@ After changing an endpoint or a table run `python scripts/export_docs.py`. CI fa
 | `app/routers/gov.py` | Government units and which officer sees which |
 | `app/routers/internal.py` | Only for other services |
 | `alembic/versions/` | Database changes, in order |
-| `docker-compose.yml`, `deploy/` | The whole platform on one computer |
+| `deploy/`, and `docker-compose.yml` in the top folder | The whole platform on one computer |
 
 ## How it works
 

@@ -10,18 +10,13 @@ The main host of AI Gurukul (Kwark LMS). It knows who people are, which schools 
 | Privacy | Parent consent, data requests under the DPDP Act, activity log |
 | Super admin | Overview, health, everyone's sessions, search |
 
-Python 3.13, FastAPI, SQLAlchemy 2, PostgreSQL 16. The other folders are `school-service` (school ERP) and `kwark-lms` (Next.js website). For how the code works, read [AGENTS.md](AGENTS.md).
+Python 3.13, FastAPI, SQLAlchemy 2, PostgreSQL 16. The other parts are `services/school-service` (school ERP) and `apps/web` (Next.js website). For how the code works, read [AGENTS.md](AGENTS.md).
 
 ## Run everything with Docker
 
-Keep the three folders next to each other and start Docker Desktop.
-
-```
-core-service/   school-service/   kwark-lms/
-```
+Start Docker Desktop, then run this in the top folder of the project:
 
 ```bash
-cd core-service
 docker compose up --build
 docker compose run --rm demo     # in a second window, once: fills the sample school
 ```

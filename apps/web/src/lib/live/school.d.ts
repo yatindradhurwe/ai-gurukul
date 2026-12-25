@@ -588,6 +588,8 @@ export interface paths {
         /**
          * Camera Results
          * @description edge-service sends what the camera saw. It only becomes attendance when a person confirms it.
+         *
+         *     Needs the face attendance module, and skips every child without the parents' consent.
          */
         post: operations["camera_results_v1_internal_attendance_camera_post"];
         delete?: never;

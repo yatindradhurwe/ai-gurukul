@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "api:types": "openapi-typescript ../../../core-service/openapi.json -o src/lib/live/core.d.ts && openapi-typescript ../../../school-service/openapi.json -o src/lib/live/school.d.ts"
+    "api:types": "openapi-typescript ../../services/core-service/openapi.json -o src/lib/live/core.d.ts && openapi-typescript ../../services/school-service/openapi.json -o src/lib/live/school.d.ts"
   },
   "dependencies": {
     "@fontsource/fredoka": "^5.3.1",

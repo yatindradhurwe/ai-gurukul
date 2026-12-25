@@ -17,7 +17,7 @@ Python 3.13, FastAPI, SQLAlchemy 2, PostgreSQL 16 with row-level security. It ne
 
 ## Run
 
-The easy way is Docker for the whole platform: see the README of `core-service`.
+The easy way is Docker for the whole platform: see the [README](../../README.md) in the top folder.
 
 To run this service alone, first start core-service on port 8001. Then:
 

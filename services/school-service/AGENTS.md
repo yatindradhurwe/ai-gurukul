@@ -7,8 +7,8 @@ Read this before changing code here. It is written for people and for AI coding 
 The school ERP. It owns students, staff, classes, timetable, attendance, leave, admissions, inventory and report cards. It does not own sign-in, roles, modules, school names or holidays: those come from core-service.
 
 ```
-browser ─> kwark-lms (/api/school/*) ─> school-service :8002 ─> database "school"
-                                            └─> core-service /v1/internal/*  (service token)
+browser ─> apps/web (/api/school/*) ─> school-service :8002 ─> database "school"
+                                           └─> core-service /v1/internal/*  (service token)
 ```
 
 ## Reference, made from the code

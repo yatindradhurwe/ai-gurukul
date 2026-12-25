@@ -1,6 +1,6 @@
 # UI coverage
 
-Which screen shows each feature from the feature register (290 features). Generated from `apps/web/src/lib/panels.ts`.
+Which screen shows each feature from the feature register (290 features). Generated from `src/lib/panels.ts`.
 
 | Route | Screen | Features |
 |---|---|---|
@@ -139,7 +139,7 @@ Which screen shows each feature from the feature register (290 features). Genera
 
 ## Pages inside each screen
 
-From `apps/web/src/lib/pages.ts`. Each opens at `/<panel>/<module>/<page>` and shows as a tab at the top of the module.
+From `src/lib/pages.ts`. Each opens at `/<panel>/<module>/<page>` and shows as a tab at the top of the module.
 
 | Panel | Module | Pages |
 |---|---|---|

@@ -1,4 +1,4 @@
-# AGENTS.md: kwark-lms (website)
+# AGENTS.md: apps/web (the website)
 
 Read this before changing code here. It is written for people and for AI coding agents. Keep it true: change it in the same commit as the code it describes. How screens are built and named is in [README.md](README.md); which screen covers which feature is in [docs/ui-coverage.md](docs/ui-coverage.md).
 
@@ -9,7 +9,7 @@ Read this before changing code here. It is written for people and for AI coding 
 | empty | The demo: every panel, sample data, no backend, free role switching |
 | `1` | Real sign-in and real data from the services |
 
-It is read when the app is **built**. `CORE_URL` and `SCHOOL_URL` are read when the server **starts**. See `apps/web/.env.example`.
+It is read when the app is **built**. `CORE_URL` and `SCHOOL_URL` are read when the server **starts**. See `.env.example`.
 
 In live mode a screen that has no service yet still shows its sample version, with a yellow note that says so. Never remove that note without connecting the screen.
 
@@ -22,7 +22,7 @@ In live mode a screen that has no service yet still shows its sample version, wi
 
 The browser never calls them directly. It calls `/api/core/v1/…` and `/api/school/v1/…` on this site, and `src/app/api/[service]/[...path]/route.ts` passes the call on. That file refuses `/v1/internal` and any path with unusual characters. Keep it strict: those paths are only for calls between services.
 
-## Where the live code is (`apps/web/src`)
+## Where the live code is (`src`)
 
 | File | Holds |
 |---|---|
@@ -53,7 +53,7 @@ The browser never calls them directly. It calls `/api/core/v1/…` and `/api/sch
 
 ## Connecting a screen
 
-1. Copy the new `openapi.json` types: `npm run api:types` (expects `core-service` and `school-service` next to this folder).
+1. Copy the new `openapi.json` types: `npm run api:types` (reads `openapi.json` from `services/`).
 2. Write the component in `screens/live/`. Load with `useApi` or `useList`, show with `Load` or `ListOf`, save with `FormModal`, `ConfirmButton` or `useAct`.
 3. Add it to `screens`, `pages` or `details` in `screens/live/<panel>.tsx` under the same slug as the sample screen. The menu, tabs and search work by themselves.
 
