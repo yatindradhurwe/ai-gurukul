@@ -12,7 +12,7 @@ This folder holds the web app: every panel and screen. By default it runs as a *
 
 ## Run it
 
-Needs Node.js 20 or later.
+Needs Node.js 20.19 or later (or 22.12 or later).
 
 ```bash
 npm install
@@ -30,6 +30,7 @@ Open `/` to pick a role. Every screen's footer lists the feature IDs (from the f
 - Next.js 15 (App Router) with TypeScript, every screen pre-rendered
 - Tailwind CSS 3 with design tokens in `tailwind.config.ts`. `brand-*` colours are CSS variables, so each panel gets its own colour theme and gradient (set in `lib/themes.ts`, defined in `app/globals.css`)
 - Plus Jakarta Sans for text and headings; Fredoka for headings in the student-facing panels (Student, Learner, Classroom). Self-hosted with `@fontsource`
+- Module Federation: each panel is its own build, loaded when it is opened. See [AGENTS.md](AGENTS.md)
 - `lucide-react` icons, `recharts` charts
 
 ## Folder layout
@@ -48,6 +49,7 @@ src/
   screens/pages/<panel>.tsx the pages inside the modules, exported as `pages`
   screens/shared.tsx        pieces used by several panels: timetable grid, bus map, Joy chat, attendance marker, course card
   screens/registry.tsx      loads each panel's screens on demand
+  federation/               how the website loads the panels, and what it shares with them
   data/mock.ts              sample names, schools, classes (all made up)
   data/features.json        the feature register, exported from the spec
 ```

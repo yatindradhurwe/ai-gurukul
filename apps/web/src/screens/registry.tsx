@@ -4,7 +4,9 @@ import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { CommonProps } from "./pages/common";
 import { LIVE } from "@/lib/live/config";
+import { loadPanel } from "@/federation/remotes";
 import { SampleNotice } from "@/components/live";
+import { Button } from "@/components/ui";
 
 type Mod = { screens: Record<string, ComponentType>; details?: Record<string, ComponentType<{ id: string }>> };
 
@@ -18,7 +20,10 @@ function Loading() {
   );
 }
 
-const LOADERS: Record<string, () => Promise<Mod>> = {
+// In the browser a panel comes from its own remote (see federation/remotes.ts). Its code is used directly in two places:
+// on the server, which pre-renders the first HTML, and in `npm run dev`, for hot reload.
+// The condition must stay inline: it is what keeps the panels out of the website's own browser files.
+const LOADERS: Record<string, () => Promise<Mod>> | null = typeof window === "undefined" || process.env.NODE_ENV === "development" ? {
   "super-admin": () => import("./super-admin"),
   "school-admin": () => import("./school-admin"),
   principal: () => import("./principal"),
@@ -33,11 +38,11 @@ const LOADERS: Record<string, () => Promise<Mod>> = {
   driver: () => import("./driver"),
   warden: () => import("./warden"),
   classroom: () => import("./classroom"),
-};
+} : null;
 
 type PageMod = { pages: Record<string, ComponentType> };
 /** Sub-pages of each panel, listed in lib/pages.ts. */
-const PAGE_LOADERS: Record<string, () => Promise<PageMod>> = {
+const PAGE_LOADERS: Record<string, () => Promise<PageMod>> | null = typeof window === "undefined" || process.env.NODE_ENV === "development" ? {
   "super-admin": () => import("./pages/super-admin"),
   "school-admin": () => import("./pages/school-admin"),
   principal: () => import("./pages/principal"),
@@ -52,10 +57,10 @@ const PAGE_LOADERS: Record<string, () => Promise<PageMod>> = {
   driver: () => import("./pages/driver"),
   warden: () => import("./pages/warden"),
   classroom: () => import("./pages/classroom"),
-};
+} : null;
 /** Screens that work with the real services. They replace the sample screen of the same name when LIVE is on. */
 type LiveMod = Partial<Mod & PageMod>;
-const LIVE_LOADERS: Record<string, () => Promise<LiveMod>> = {
+const LIVE_LOADERS: Record<string, () => Promise<LiveMod>> | null = typeof window === "undefined" || process.env.NODE_ENV === "development" ? {
   "super-admin": () => import("./live/super-admin"),
   "school-admin": () => import("./live/school-admin"),
   principal: () => import("./live/principal"),
@@ -63,11 +68,30 @@ const LIVE_LOADERS: Record<string, () => Promise<LiveMod>> = {
   counsellor: () => import("./live/counsellor"),
   student: () => import("./live/student"),
   parent: () => import("./live/parent"),
-};
+} : null;
+/** Panels that have a file in ./live. */
+const HAS_LIVE = ["super-admin", "school-admin", "principal", "teacher", "counsellor", "student", "parent"];
+
+const screensOf = (panel: string) => (LOADERS ? LOADERS[panel]() : loadPanel<Mod>(panel, "screens"));
+const pagesOf = (panel: string) => (PAGE_LOADERS ? PAGE_LOADERS[panel]() : loadPanel<PageMod>(panel, "pages"));
+async function liveOf(panel: string): Promise<LiveMod | undefined> {
+  if (!HAS_LIVE.includes(panel)) return undefined;
+  return LIVE_LOADERS ? LIVE_LOADERS[panel]() : loadPanel<LiveMod>(panel, "live");
+}
+
+function LoadFailed() {
+  return (
+    <div role="alert" className="rounded-xl bg-white p-6 text-center text-sm text-ink-700 ring-1 ring-ink-200/60">
+      <p className="font-semibold">This screen could not be opened. Check your internet and try again.</p>
+      <Button className="mt-4" variant="primary" onClick={() => location.reload()}>Try again</Button>
+    </div>
+  );
+}
+
 type Any = ComponentType<{ id?: string }>;
-async function pick(panel: string, kind: keyof LiveMod, key: string, sample: () => Promise<Any | undefined>): Promise<Any> {
+async function find(panel: string, kind: keyof LiveMod, key: string, sample: () => Promise<Any | undefined>): Promise<Any> {
   if (LIVE) {
-    const real = (await LIVE_LOADERS[panel]?.())?.[kind]?.[key];
+    const real = (await liveOf(panel))?.[kind]?.[key];
     if (real) return real as Any;
   }
   const S = (await sample()) ?? (() => <p>Screen not built yet.</p>);
@@ -75,12 +99,23 @@ async function pick(panel: string, kind: keyof LiveMod, key: string, sample: () 
   return function Sample(props) { return <><SampleNotice /><S {...props} /></>; };
 }
 
+/** One panel that cannot be loaded must not take the menu and the other screens down with it. */
+async function pick(...args: Parameters<typeof find>): Promise<Any> {
+  try {
+    return await find(...args);
+  } catch (e) {
+    if (typeof window === "undefined") throw e;
+    console.error(e);
+    return LoadFailed;
+  }
+}
+
 const pageCache: Record<string, ComponentType> = {};
 
 /** Renders a sub-page such as /student/homework/test. */
 export function SubPageHost({ panel, page }: { panel: string; page: string }) {
   const key = `${panel}/${page}`;
-  pageCache[key] ??= dynamic(() => pick(panel, "pages", page, () => PAGE_LOADERS[panel]().then((m) => m.pages[page])), { loading: Loading });
+  pageCache[key] ??= dynamic(() => pick(panel, "pages", page, () => pagesOf(panel).then((m) => m.pages[page])), { loading: Loading });
   const S = pageCache[key];
   return <S />;
 }
@@ -98,7 +133,7 @@ function get(panel: string, slug: string, detail: boolean) {
   const key = `${panel}/${slug}${detail ? "/:id" : ""}`;
   if (!cache[key]) {
     cache[key] = dynamic(() => pick(panel, detail ? "details" : "screens", slug, async () => {
-      const m = await LOADERS[panel]();
+      const m = await screensOf(panel);
       return (detail ? m.details?.[slug] : m.screens[slug]) as Any | undefined;
     }), { loading: Loading });
   }

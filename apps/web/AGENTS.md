@@ -9,7 +9,7 @@ Read this before changing code here. It is written for people and for AI coding 
 | empty | The demo: every panel, sample data, no backend, free role switching |
 | `1` | Real sign-in and real data from the services |
 
-It is read when the app is **built**. `CORE_URL` and `SCHOOL_URL` are read when the server **starts**. See `.env.example`.
+It is read when the app is **built**, like `NEXT_PUBLIC_REMOTES_URL`. `CORE_URL` and `SCHOOL_URL` are read when the server **starts**. See `.env.example`.
 
 In live mode a screen that has no service yet still shows its sample version, with a yellow note that says so. Never remove that note without connecting the screen.
 
@@ -41,6 +41,24 @@ The browser never calls them directly. It calls `/api/core/v1/…` and `/api/sch
 | `screens/live/erp-forms.tsx` | Form fields and pickers shared by those screens |
 | `screens/live/login.tsx`, `apply.tsx`, `import.tsx`, `roles.tsx`, `common.tsx` | Sign-in and forgot password, public admission form, Excel import, role editor, profile |
 
+## Panels as remotes (Module Federation)
+
+The website is the **host**: menu, sign-in, session, router, UI kit, public pages, record pages and the pages every panel has. Each of the 14 panels is a **remote**: its own build with its own `remoteEntry.js`, loaded in the browser when it is opened.
+
+| File | Holds |
+|---|---|
+| `federation/build.mjs` | Builds the remotes with Rspack into `public/remotes/<panel>/` (not in git) |
+| `src/federation/shared.json` | What the host gives to the remotes, one copy for the page |
+| `src/federation/remotes.ts` | The host side: `loadPanel(panel, "screens" \| "pages" \| "live")` |
+| `src/screens/registry.tsx` | Picks the remote in the browser, and the source on the server and in `npm run dev` |
+
+- `npm run build` builds the remotes, then the website. `npm run build:remotes -- teacher` builds one panel.
+- `npm run dev` does not use the remotes, so hot reload works. Check federation with `npm run build` and `npm start`.
+- A panel may import `@/components`, `@/lib` and `@/data` only through names in `shared.json`. The session and the access token live in those modules, so a second copy would break sign-in. The build stops if a panel bundles one. Add a new name to both `shared.json` and `remotes.ts`; the type check compares them.
+- `NEXT_PUBLIC_REMOTES_URL` serves the remotes from another address. That server must allow this site (CORS).
+- Publishing one panel alone is safe only when its first HTML and its Tailwind classes stay the same: both come from the website's build. Otherwise build everything.
+- `@module-federation/nextjs-mf` is not used because it does not support the App Router.
+
 ## How it works
 
 **Session.** The access token lives only in memory. The refresh token is in an httpOnly cookie that scripts cannot read. A page load gets a new access token first, and a 401 tries once more after a refresh. When that fails the person goes to `/login?next=…`.
@@ -55,7 +73,7 @@ The browser never calls them directly. It calls `/api/core/v1/…` and `/api/sch
 
 1. Copy the new `openapi.json` types: `npm run api:types` (reads `openapi.json` from `services/`).
 2. Write the component in `screens/live/`. Load with `useApi` or `useList`, show with `Load` or `ListOf`, save with `FormModal`, `ConfirmButton` or `useAct`.
-3. Add it to `screens`, `pages` or `details` in `screens/live/<panel>.tsx` under the same slug as the sample screen. The menu, tabs and search work by themselves.
+3. Add it to `screens`, `pages` or `details` in `screens/live/<panel>.tsx` under the same slug as the sample screen. For a panel's first live file, also add the panel to `LIVE_LOADERS` and `HAS_LIVE` in `screens/registry.tsx`. The menu, tabs and search work by themselves.
 
 ## Rules
 

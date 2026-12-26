@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run build:remotes && next build",
+    "build:remotes": "node federation/build.mjs",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
@@ -15,6 +16,7 @@
     "@fontsource/inter": "^5.3.2",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",
+    "@module-federation/runtime": "^2.9.7",
     "clsx": "^2.1.1",
     "lucide-react": "^1.94.0",
     "next": "^15.5.31",
@@ -24,6 +26,9 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@module-federation/runtime-tools": "^2.9.7",
+    "@rspack/core": "^2.3.7",
+    "@swc/helpers": "^0.5.24",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
