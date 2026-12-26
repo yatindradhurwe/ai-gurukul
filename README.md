@@ -35,6 +35,8 @@ Only the website should be open to the internet. Outside `development`, core-ser
 
 Without `NEXT_PUBLIC_LIVE=1`, the website runs alone as a demo with sample data and needs no database.
 
+On our own server, a push to `main` is deployed by the auto-deploy panel within a few minutes: it builds `apps/web`, updates packages and the database of both services, then restarts all three. If a step fails, nothing is restarted.
+
 ## Not ready yet
 
 SMS and email are not connected. Fees, transport, hostel, learning and AI, live classes, messages and the marketplace have no service yet: their screens show sample data with a note.
