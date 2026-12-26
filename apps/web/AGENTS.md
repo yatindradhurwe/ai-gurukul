@@ -26,7 +26,7 @@ The browser never calls them directly. It calls `/api/core/v1/…` and `/api/sch
 
 | File | Holds |
 |---|---|
-| `lib/live/config.ts` | `LIVE`, `isId()` |
+| `lib/live/config.ts` | `LIVE`, `isId()`, `PHONE_PASSWORD` (`NEXT_PUBLIC_PHONE_PASSWORD=1`: phone and password sign-in, no SMS code) |
 | `lib/live/client.ts` | `core()`, `school()`, `download()`, the access token, silent refresh, `ApiProblem` |
 | `lib/live/core.d.ts`, `school.d.ts` | Types made from each service's `openapi.json`. Never edit by hand |
 | `lib/live/session.tsx` | `SessionProvider`, `useMe()` (person, `can()`, switch, sign out), first password |

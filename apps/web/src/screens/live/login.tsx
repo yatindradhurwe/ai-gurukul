@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { QrCode } from "lucide-react";
 import { Button, Card, Field, Input, Notice, Segmented } from "@/components/ui";
 import { core, setToken, type C } from "@/lib/live/client";
+import { PHONE_PASSWORD } from "@/lib/live/config";
 import { LoginFrame } from "@/screens/login-frame";
 
 type SignedIn = C["Tokens"] | C["TwoStep"];
@@ -35,6 +36,8 @@ export function LiveLogin() {
   const [second, setSecond] = useState<C["TwoStep"] | null>(null);
   const { error, busy, run, setError } = useSubmit();
 
+  const byCode = mode === "Phone" && !PHONE_PASSWORD;
+
   const enter = (t: SignedIn) => {
     if ("challenge" in t) return setSecond(t);
     setToken(t);
@@ -58,11 +61,11 @@ export function LiveLogin() {
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     void run(async () => {
       if (second) return enter(await core<SignedIn>("/auth/2fa/verify", { body: { challenge: second.challenge, code: f.code }, anonymous: true }));
-      if (mode === "Phone" && !sent) {
+      if (byCode && !sent) {
         setPhone(f.phone);
         return setSent(await core<C["Sent"]>("/auth/otp/send", { body: { to: f.phone, purpose: "sign_in" }, anonymous: true }));
       }
-      if (mode === "Phone") return enter(await core<SignedIn>("/auth/otp/verify", { body: { to: phone, code: f.code }, anonymous: true }));
+      if (byCode) return enter(await core<SignedIn>("/auth/otp/verify", { body: { to: phone, code: f.code }, anonymous: true }));
       enter(await core<SignedIn>("/auth/login", { body: { identifier: f.identifier, password: f.password, ...(mode === "Student" && { schoolCode: f.schoolCode }) }, anonymous: true }));
     });
   };
@@ -78,18 +81,20 @@ export function LiveLogin() {
         <Problem text={error} />
         {second ? (
           <><DevCode code={second.devCode} /><Field label="One more check: 6-digit code" hint={`Sent to ${second.sentTo}`}><CodeInput /></Field></>
-        ) : mode === "Phone" ? (
+        ) : byCode ? (
           sent ? <><DevCode code={sent.devCode} /><Field label="6-digit code" hint={`Sent by SMS to ${sent.sentTo}`}><CodeInput /></Field></>
             : <Field label="Mobile number"><div className="flex gap-2"><span className="flex h-10 shrink-0 items-center whitespace-nowrap rounded-xl border border-ink-200 bg-brand-50 px-3 text-sm font-semibold text-brand-700">🇮🇳 +91</span><Input name="phone" inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" defaultValue={phone} required /></div></Field>
         ) : (
           <>
             {mode === "Student" && <Field label="School code" hint="It is on your sign-in slip"><Input name="schoolCode" placeholder="kv-durg" required /></Field>}
-            <Field label={mode === "Student" ? "Student ID" : "Email"}><Input name="identifier" autoComplete="username" placeholder={mode === "Student" ? "On your sign-in slip" : "you@school.in"} required /></Field>
+            {mode === "Phone"
+              ? <Field label="Mobile number"><Input name="identifier" inputMode="tel" autoComplete="username" placeholder="98765 43210" required /></Field>
+              : <Field label={mode === "Student" ? "Student ID" : "Email"}><Input name="identifier" autoComplete="username" placeholder={mode === "Student" ? "On your sign-in slip" : "you@school.in"} required /></Field>}
             <Field label="Password"><Input name="password" type="password" autoComplete="current-password" required /></Field>
-            {mode === "Email" ? <Link href="/forgot-password" className="block text-right text-xs font-semibold text-brand-700 hover:underline">Forgot password?</Link> : <p className="text-xs text-ink-600">Forgot it? Ask your class teacher for a new slip.</p>}
+            {mode !== "Student" ? PHONE_PASSWORD ? <p className="text-xs text-ink-600">Forgot it? Ask your admin.</p> : <Link href="/forgot-password" className="block text-right text-xs font-semibold text-brand-700 hover:underline">Forgot password?</Link> : <p className="text-xs text-ink-600">Forgot it? Ask your class teacher for a new slip.</p>}
           </>
         )}
-        <Button type="submit" variant="primary" full size="lg" disabled={busy}>{busy ? "Please wait…" : step === "Phone" ? "Send code" : "Sign in"}</Button>
+        <Button type="submit" variant="primary" full size="lg" disabled={busy}>{busy ? "Please wait…" : step === "Phone" && byCode ? "Send code" : "Sign in"}</Button>
         {(sent || second) && <Button variant="ghost" full onClick={restart}>Start again</Button>}
         <p className="flex items-center justify-center gap-2 rounded-2xl bg-ink-50 px-3 py-2.5 text-center text-xs text-ink-600"><QrCode className="h-4 w-4 shrink-0 text-brand-600" />Students can scan the QR code on their sign-in slip with the phone camera.</p>
       </form>
