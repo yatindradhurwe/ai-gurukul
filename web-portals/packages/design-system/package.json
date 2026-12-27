@@ -1,0 +1,17 @@
+{
+  "name": "@ai-gurukul/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Colours, fonts, Tailwind settings and panel themes",
+  "type": "module",
+  "exports": {
+    "./globals.css": "./src/globals.css",
+    "./tailwind": "./src/tailwind.ts",
+    "./themes": "./src/themes.ts"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "tailwindcss": "3.4"
+  }
+}

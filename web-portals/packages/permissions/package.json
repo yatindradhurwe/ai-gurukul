@@ -1,0 +1,17 @@
+{
+  "name": "@ai-gurukul/permissions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Which portal owns which panel, menu rules and rights",
+  "type": "module",
+  "exports": {
+    "./can": "./src/can.ts",
+    "./menu": "./src/menu.ts",
+    "./portals.json": "./src/portals.json",
+    "./portals": "./src/portals.ts"
+  },
+  "dependencies": {
+    "@ai-gurukul/api-client": "workspace:*",
+    "@ai-gurukul/utilities": "workspace:*"
+  }
+}

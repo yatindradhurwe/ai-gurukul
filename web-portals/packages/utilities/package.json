@@ -1,0 +1,23 @@
+{
+  "name": "@ai-gurukul/utilities",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Menus, dates and money, build-time switches and sample data",
+  "type": "module",
+  "exports": {
+    "./config": "./src/config.ts",
+    "./details": "./src/details.ts",
+    "./format": "./src/format.ts",
+    "./pages": "./src/pages.ts",
+    "./panels": "./src/panels.ts",
+    "./sample/features.json": "./src/sample/features.json",
+    "./sample/mock": "./src/sample/mock.ts",
+    "./sample/records": "./src/sample/records.ts"
+  },
+  "dependencies": {
+    "lucide-react": "^1.94.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  }
+}

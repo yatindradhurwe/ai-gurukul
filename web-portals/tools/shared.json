@@ -1,0 +1,22 @@
+{
+  "react": "one React for the whole page",
+  "react-dom": "one React for the whole page",
+  "react/jsx-runtime": "one React for the whole page",
+  "next/link": "the host's router",
+  "next/navigation": "the host's router",
+  "@ai-gurukul/ui-components/charts": "UI kit",
+  "@ai-gurukul/ui-components/kit": "UI kit",
+  "@ai-gurukul/ui-components/live": "loading and saving",
+  "@ai-gurukul/ui-components/ui": "UI kit; holds the toast context",
+  "@ai-gurukul/utilities/sample/mock": "sample data",
+  "@ai-gurukul/utilities/sample/records": "sample data",
+  "@ai-gurukul/utilities/details": "sample data",
+  "@ai-gurukul/api-client/client": "holds the access token",
+  "@ai-gurukul/utilities/config": "build-time switches",
+  "@ai-gurukul/utilities/format": "dates and money",
+  "@ai-gurukul/authentication/session": "holds the signed-in person",
+  "@ai-gurukul/permissions/portals": "which portal owns which panel",
+  "@ai-gurukul/utilities/pages": "menu",
+  "@ai-gurukul/utilities/panels": "menu",
+  "@ai-gurukul/design-system/themes": "colour themes"
+}

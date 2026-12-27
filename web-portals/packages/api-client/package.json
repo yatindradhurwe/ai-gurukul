@@ -1,0 +1,17 @@
+{
+  "name": "@ai-gurukul/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Calls to the services, their types, and the pass-through to the API gateway",
+  "type": "module",
+  "exports": {
+    "./client": "./src/client.ts",
+    "./pass": "./src/pass.ts"
+  },
+  "dependencies": {
+    "@ai-gurukul/utilities": "workspace:*"
+  },
+  "peerDependencies": {
+    "next": "^15.5.31"
+  }
+}

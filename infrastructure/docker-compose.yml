@@ -1,0 +1,166 @@
+# Every part of the platform, for development on one computer. Run it from the top folder:
+#
+#   docker compose up --build                 then open http://localhost:3000
+#   docker compose run --rm demo              fills the sample school (once, optional)
+#
+# Never use this file as it is on a public server: sign-in codes are shown on the page.
+
+x-service-env: &service-env
+  ENVIRONMENT: development
+  CORE_URL: http://core:8001
+  WEB_URL: http://localhost:3000
+  # The gateway is the one proxy a service trusts.
+  TRUSTED_PROXY_COUNT: 1
+x-needs-db: &needs-db
+  db-setup: { condition: service_completed_successfully }
+x-web-env: &web-env
+  API_GATEWAY_URL: http://gateway:8000
+# One image holds all nine websites. APP says which one a container runs.
+x-web: &web
+  image: ai-gurukul-web
+  build: { context: ../web-portals, args: { NEXT_PUBLIC_LIVE: "1" } }
+  depends_on: [gateway]
+
+services:
+  # Data
+  db:
+    image: postgres:16
+    environment: { POSTGRES_PASSWORD: postgres }
+    volumes: ["db:/var/lib/postgresql/data"]
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"], interval: 3s, retries: 30 }
+  db-setup: # adds the databases and logins that are missing, then stops
+    image: postgres:16
+    environment: { PGPASSWORD: postgres }
+    volumes: ["./postgres/init-db.sql:/init-db.sql:ro"]
+    command: psql -h db -U postgres -q -v ON_ERROR_STOP=1 -f /init-db.sql
+    depends_on: { db: { condition: service_healthy } }
+
+  # Services
+  core:
+    build: ../core-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://core_app:core_app@db:5432/core
+      SCHOOL_SERVICE_URL: http://school:8002
+    command: sh -c "alembic upgrade head && python -m app.seed --demo && exec uvicorn app.main:app --host 0.0.0.0 --port 8001"
+    volumes: ["keys:/srv/keys"]
+    ports: ["127.0.0.1:8001:8001"]
+    depends_on: *needs-db
+  school:
+    build: ../school-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://school_app:school_app@db:5432/school
+      MIGRATION_DATABASE_URL: postgresql+psycopg://school_owner:school_owner@db:5432/school
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8002"
+    ports: ["127.0.0.1:8002:8002"]
+    depends_on: *needs-db
+  learning:
+    build: ../learning-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://learning_app:learning_app@db:5432/learning
+      MIGRATION_DATABASE_URL: postgresql+psycopg://learning_owner:learning_owner@db:5432/learning
+      SCHOOL_URL: http://school:8002
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8003"
+    ports: ["127.0.0.1:8003:8003"]
+    depends_on: *needs-db
+  ai:
+    build: ../ai-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://ai_app:ai_app@db:5432/ai
+      MIGRATION_DATABASE_URL: postgresql+psycopg://ai_owner:ai_owner@db:5432/ai
+      # Without a key the tutor answers "not connected yet". Everything else works.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8004"
+    ports: ["127.0.0.1:8004:8004"]
+    depends_on: *needs-db
+  notification:
+    build: ../notification-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://notification_app:notification_app@db:5432/notification
+      MIGRATION_DATABASE_URL: postgresql+psycopg://notification_owner:notification_owner@db:5432/notification
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8005"
+    ports: ["127.0.0.1:8005:8005"]
+    depends_on: *needs-db
+  marketplace:
+    build: ../marketplace-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://marketplace_app:marketplace_app@db:5432/marketplace
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8006"
+    ports: ["127.0.0.1:8006:8006"]
+    depends_on: *needs-db
+  gateway:
+    build: ../api-gateway
+    environment:
+      ENVIRONMENT: development
+      CORE_URL: http://core:8001
+      SCHOOL_URL: http://school:8002
+      LEARNING_URL: http://learning:8003
+      AI_URL: http://ai:8004
+      NOTIFICATIONS_URL: http://notification:8005
+      MARKETPLACE_URL: http://marketplace:8006
+      TRUSTED_PROXY_COUNT: 1
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: { core: { condition: service_healthy }, school: { condition: service_healthy } }
+
+  # Websites: the host, then the portals it loads
+  web-shell:
+    <<: *web
+    environment:
+      <<: *web-env
+      APP: shell
+      PORT: 3000
+      SCHOOL_ADMIN_URL: http://web-school-admin:3001
+      TEACHER_PORTAL_URL: http://web-teacher-portal:3002
+      STUDENT_PORTAL_URL: http://web-student-portal:3003
+      PARENT_PORTAL_URL: http://web-parent-portal:3004
+      PRINCIPAL_PORTAL_URL: http://web-principal-portal:3005
+      MARKETPLACE_URL: http://web-marketplace:3006
+      INTERNAL_OPS_URL: http://web-internal-ops:3007
+      GOVERNMENT_PORTAL_URL: http://web-government-portal:3008
+    ports: ["127.0.0.1:3000:3000"]
+  web-school-admin:
+    <<: *web
+    environment: { <<: *web-env, APP: school-admin, PORT: 3001 }
+    ports: ["127.0.0.1:3001:3001"]
+  web-teacher-portal:
+    <<: *web
+    environment: { <<: *web-env, APP: teacher-portal, PORT: 3002 }
+    ports: ["127.0.0.1:3002:3002"]
+  web-student-portal:
+    <<: *web
+    environment: { <<: *web-env, APP: student-portal, PORT: 3003 }
+    ports: ["127.0.0.1:3003:3003"]
+  web-parent-portal:
+    <<: *web
+    environment: { <<: *web-env, APP: parent-portal, PORT: 3004 }
+    ports: ["127.0.0.1:3004:3004"]
+  web-principal-portal:
+    <<: *web
+    environment: { <<: *web-env, APP: principal-portal, PORT: 3005 }
+    ports: ["127.0.0.1:3005:3005"]
+  web-marketplace:
+    <<: *web
+    environment: { <<: *web-env, APP: marketplace, PORT: 3006 }
+    ports: ["127.0.0.1:3006:3006"]
+  web-internal-ops:
+    <<: *web
+    environment: { <<: *web-env, APP: internal-ops, PORT: 3007 }
+    ports: ["127.0.0.1:3007:3007"]
+  web-government-portal:
+    <<: *web
+    environment: { <<: *web-env, APP: government-portal, PORT: 3008 }
+    ports: ["127.0.0.1:3008:3008"]
+
+  demo:
+    build: ../school-service
+    profiles: [demo]
+    command: python scripts/demo.py http://core:8001 http://school:8002
+    depends_on: { core: { condition: service_healthy }, school: { condition: service_healthy } }
+
+volumes: { db: {}, keys: {} }

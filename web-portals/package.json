@@ -1,0 +1,35 @@
+{
+  "name": "ai-gurukul-web-portals",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" run dev",
+    "build": "pnpm --filter \"./apps/*\" run build",
+    "start": "pnpm --parallel --filter \"./apps/*\" run start",
+    "typecheck": "pnpm --filter \"./apps/*\" run typecheck",
+    "lint": "eslint .",
+    "test": "node --test \"tools/*.test.mjs\"",
+    "api:types": "node tools/api-types.mjs"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@module-federation/runtime-tools": "^2.9.7",
+    "@rspack/core": "^2.3.7",
+    "@swc/helpers": "^0.5.24",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.7.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.31",
+    "jiti": "^2.0.0",
+    "openapi-typescript": "^7.13.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "3.4",
+    "typescript": "~5.9"
+  }
+}

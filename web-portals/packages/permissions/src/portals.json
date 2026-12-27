@@ -1,0 +1,10 @@
+[
+  {"id": "school-admin", "name": "School admin", "port": 3001, "panels": ["school-admin", "counsellor", "driver", "warden"]},
+  {"id": "teacher-portal", "name": "Teacher portal", "port": 3002, "panels": ["teacher", "classroom"]},
+  {"id": "student-portal", "name": "Student portal", "port": 3003, "panels": ["student"]},
+  {"id": "parent-portal", "name": "Parent portal", "port": 3004, "panels": ["parent"]},
+  {"id": "principal-portal", "name": "Principal portal", "port": 3005, "panels": ["principal"]},
+  {"id": "marketplace", "name": "Marketplace", "port": 3006, "panels": ["learner", "provider", "seller"]},
+  {"id": "internal-ops", "name": "Internal ops", "port": 3007, "panels": ["super-admin"]},
+  {"id": "government-portal", "name": "Government portal", "port": 3008, "panels": ["government"]}
+]

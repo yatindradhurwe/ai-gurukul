@@ -1,0 +1,1424 @@
+{
+ "components": {
+  "schemas": {
+   "BookFull": {
+    "properties": {
+     "chapters": {
+      "items": {
+       "$ref": "#/components/schemas/ChapterOut"
+      },
+      "title": "Chapters",
+      "type": "array"
+     },
+     "grade": {
+      "title": "Grade",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "language": {
+      "title": "Language",
+      "type": "string"
+     },
+     "published": {
+      "title": "Published",
+      "type": "boolean"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "subject",
+     "grade",
+     "language",
+     "published",
+     "chapters"
+    ],
+    "title": "BookFull",
+    "type": "object"
+   },
+   "BookIn": {
+    "additionalProperties": false,
+    "properties": {
+     "grade": {
+      "maxLength": 10,
+      "minLength": 1,
+      "title": "Grade",
+      "type": "string"
+     },
+     "language": {
+      "default": "English",
+      "maxLength": 40,
+      "title": "Language",
+      "type": "string"
+     },
+     "published": {
+      "default": false,
+      "description": "Children and parents only see published books",
+      "title": "Published",
+      "type": "boolean"
+     },
+     "subject": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Subject",
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "subject",
+     "grade"
+    ],
+    "title": "BookIn",
+    "type": "object"
+   },
+   "BookOut": {
+    "properties": {
+     "grade": {
+      "title": "Grade",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "language": {
+      "title": "Language",
+      "type": "string"
+     },
+     "published": {
+      "title": "Published",
+      "type": "boolean"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "subject",
+     "grade",
+     "language",
+     "published"
+    ],
+    "title": "BookOut",
+    "type": "object"
+   },
+   "ChapterIn": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "default": "",
+      "maxLength": 200000,
+      "title": "Body",
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title"
+    ],
+    "title": "ChapterIn",
+    "type": "object"
+   },
+   "ChapterOut": {
+    "properties": {
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "number": {
+      "title": "Number",
+      "type": "integer"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "number",
+     "title",
+     "body"
+    ],
+    "title": "ChapterOut",
+    "type": "object"
+   },
+   "ClassOut": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "label"
+    ],
+    "title": "ClassOut",
+    "type": "object"
+   },
+   "EventOut": {
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+     },
+     "schoolId": {
+      "format": "uuid",
+      "title": "Schoolid",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "schoolId",
+     "payload",
+     "at"
+    ],
+    "title": "EventOut",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "HomeworkFull": {
+    "properties": {
+     "classId": {
+      "format": "uuid",
+      "title": "Classid",
+      "type": "string"
+     },
+     "classLabel": {
+      "title": "Classlabel",
+      "type": "string"
+     },
+     "dueOn": {
+      "format": "date",
+      "title": "Dueon",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "instructions": {
+      "title": "Instructions",
+      "type": "string"
+     },
+     "maxMarks": {
+      "title": "Maxmarks",
+      "type": "integer"
+     },
+     "setByName": {
+      "title": "Setbyname",
+      "type": "string"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "submissions": {
+      "description": "All of them for a teacher; only the own ones for a child or parent",
+      "items": {
+       "$ref": "#/components/schemas/SubmissionOut"
+      },
+      "title": "Submissions",
+      "type": "array"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "classId",
+     "classLabel",
+     "subject",
+     "title",
+     "instructions",
+     "dueOn",
+     "maxMarks",
+     "setByName",
+     "submissions"
+    ],
+    "title": "HomeworkFull",
+    "type": "object"
+   },
+   "HomeworkIn": {
+    "additionalProperties": false,
+    "properties": {
+     "classId": {
+      "format": "uuid",
+      "title": "Classid",
+      "type": "string"
+     },
+     "dueOn": {
+      "format": "date",
+      "title": "Dueon",
+      "type": "string"
+     },
+     "instructions": {
+      "default": "",
+      "maxLength": 20000,
+      "title": "Instructions",
+      "type": "string"
+     },
+     "maxMarks": {
+      "default": 10,
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Maxmarks",
+      "type": "integer"
+     },
+     "subject": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Subject",
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "classId",
+     "subject",
+     "title",
+     "dueOn"
+    ],
+    "title": "HomeworkIn",
+    "type": "object"
+   },
+   "HomeworkOut": {
+    "properties": {
+     "classId": {
+      "format": "uuid",
+      "title": "Classid",
+      "type": "string"
+     },
+     "classLabel": {
+      "title": "Classlabel",
+      "type": "string"
+     },
+     "dueOn": {
+      "format": "date",
+      "title": "Dueon",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "instructions": {
+      "title": "Instructions",
+      "type": "string"
+     },
+     "maxMarks": {
+      "title": "Maxmarks",
+      "type": "integer"
+     },
+     "setByName": {
+      "title": "Setbyname",
+      "type": "string"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "classId",
+     "classLabel",
+     "subject",
+     "title",
+     "instructions",
+     "dueOn",
+     "maxMarks",
+     "setByName"
+    ],
+    "title": "HomeworkOut",
+    "type": "object"
+   },
+   "MarksIn": {
+    "additionalProperties": false,
+    "properties": {
+     "marks": {
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Marks",
+      "type": "integer"
+     },
+     "remark": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Remark",
+      "type": "string"
+     }
+    },
+    "required": [
+     "marks"
+    ],
+    "title": "MarksIn",
+    "type": "object"
+   },
+   "Page_BookOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/BookOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "nextCursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nextcursor"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[BookOut]",
+    "type": "object"
+   },
+   "Page_HomeworkOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/HomeworkOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "nextCursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nextcursor"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[HomeworkOut]",
+    "type": "object"
+   },
+   "SubmissionIn": {
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "maxLength": 50000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "SubmissionIn",
+    "type": "object"
+   },
+   "SubmissionOut": {
+    "properties": {
+     "handedInAt": {
+      "format": "date-time",
+      "title": "Handedinat",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "late": {
+      "title": "Late",
+      "type": "boolean"
+     },
+     "marks": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Marks"
+     },
+     "remark": {
+      "title": "Remark",
+      "type": "string"
+     },
+     "studentId": {
+      "format": "uuid",
+      "title": "Studentid",
+      "type": "string"
+     },
+     "studentName": {
+      "title": "Studentname",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "studentId",
+     "studentName",
+     "text",
+     "handedInAt",
+     "late",
+     "marks",
+     "remark"
+    ],
+    "title": "SubmissionOut",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  },
+  "securitySchemes": {
+   "HTTPBearer": {
+    "scheme": "bearer",
+    "type": "http"
+   }
+  }
+ },
+ "info": {
+  "description": "Books and chapters, homework, hand-ins and marks.",
+  "title": "AI Gurukul learning-service",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/health/live": {
+   "get": {
+    "operationId": "live_health_live_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Live Health Live Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Live",
+    "tags": [
+     "Health"
+    ]
+   }
+  },
+  "/health/ready": {
+   "get": {
+    "operationId": "ready_health_ready_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Ready Health Ready Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Ready",
+    "tags": [
+     "Health"
+    ]
+   }
+  },
+  "/v1/books": {
+   "get": {
+    "operationId": "books_v1_books_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "grade",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Grade",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "subject",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Subject",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_BookOut_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Books",
+    "tags": [
+     "Books"
+    ]
+   },
+   "post": {
+    "operationId": "add_book_v1_books_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BookIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BookOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Add Book",
+    "tags": [
+     "Books"
+    ]
+   }
+  },
+  "/v1/books/{book_id}": {
+   "get": {
+    "operationId": "book_v1_books__book_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "book_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Book Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BookFull"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Book",
+    "tags": [
+     "Books"
+    ]
+   },
+   "put": {
+    "operationId": "change_book_v1_books__book_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "book_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Book Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BookIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BookOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Change Book",
+    "tags": [
+     "Books"
+    ]
+   }
+  },
+  "/v1/books/{book_id}/chapters": {
+   "post": {
+    "operationId": "add_chapter_v1_books__book_id__chapters_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "book_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Book Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChapterIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChapterOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Add Chapter",
+    "tags": [
+     "Books"
+    ]
+   }
+  },
+  "/v1/chapters/{chapter_id}": {
+   "put": {
+    "operationId": "change_chapter_v1_chapters__chapter_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "chapter_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Chapter Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChapterIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChapterOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Change Chapter",
+    "tags": [
+     "Books"
+    ]
+   }
+  },
+  "/v1/classes": {
+   "get": {
+    "description": "The classes this person may see homework of.",
+    "operationId": "classes_v1_classes_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ClassOut"
+         },
+         "title": "Response Classes V1 Classes Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Classes",
+    "tags": [
+     "Homework"
+    ]
+   }
+  },
+  "/v1/homework": {
+   "get": {
+    "description": "Newest due day first.",
+    "operationId": "homework_list_v1_homework_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "class_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Class Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_HomeworkOut_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Homework List",
+    "tags": [
+     "Homework"
+    ]
+   },
+   "post": {
+    "operationId": "set_homework_v1_homework_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HomeworkIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HomeworkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Set Homework",
+    "tags": [
+     "Homework"
+    ]
+   }
+  },
+  "/v1/homework/{homework_id}": {
+   "get": {
+    "operationId": "homework_v1_homework__homework_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "homework_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Homework Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HomeworkFull"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Homework",
+    "tags": [
+     "Homework"
+    ]
+   }
+  },
+  "/v1/homework/{homework_id}/submission": {
+   "put": {
+    "description": "Only the child. Can be changed until it has marks.",
+    "operationId": "hand_in_v1_homework__homework_id__submission_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "homework_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Homework Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubmissionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubmissionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Hand In",
+    "tags": [
+     "Homework"
+    ]
+   }
+  },
+  "/v1/internal/events": {
+   "get": {
+    "description": "Newest few seconds are held back, so an event that commits late is not skipped.",
+    "operationId": "events_v1_internal_events_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "After",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-service-token",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Service-Token",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/EventOut"
+         },
+         "title": "Response Events V1 Internal Events Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Events",
+    "tags": [
+     "Internal"
+    ]
+   }
+  },
+  "/v1/submissions/{submission_id}/marks": {
+   "put": {
+    "operationId": "give_marks_v1_submissions__submission_id__marks_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "submission_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Submission Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MarksIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubmissionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Give Marks",
+    "tags": [
+     "Homework"
+    ]
+   }
+  }
+ }
+}

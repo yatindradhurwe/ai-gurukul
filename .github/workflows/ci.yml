@@ -10,12 +10,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # owner: the login that makes the tables, where it is not the service's own login
         include:
-          - service: core-service
-            migration_url: ""
-          - service: school-service
-            migration_url: postgresql+psycopg://school_owner:school_owner@localhost:5432/school
-    defaults: { run: { working-directory: "services/${{ matrix.service }}" } }
+          - { service: core-service, owner: "" }
+          - { service: school-service, owner: school }
+          - { service: learning-service, owner: learning }
+          - { service: ai-service, owner: ai }
+          - { service: notification-service, owner: notification }
+          - { service: marketplace-service, owner: "" }
+    defaults: { run: { working-directory: "${{ matrix.service }}" } }
     services:
       postgres:
         image: postgres:16
@@ -25,27 +28,53 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.13", cache: pip, cache-dependency-path: "services/${{ matrix.service }}/requirements*.txt" }
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: "${{ matrix.service }}/requirements*.txt" }
       - run: pip install -r requirements-dev.txt
-      - run: psql postgresql://postgres:postgres@localhost:5432/postgres -f deploy/init-db.sql
+      - run: psql postgresql://postgres:postgres@localhost:5432/postgres -v ON_ERROR_STOP=1 -f ../infrastructure/postgres/init-db.sql
       - run: ruff check .
       - run: python scripts/export_docs.py --check
       - name: Check the database migrations
         run: |
-          if [ -n "$MIGRATION_URL" ]; then export MIGRATION_DATABASE_URL="$MIGRATION_URL"; fi
+          if [ -n "$OWNER" ]; then export MIGRATION_DATABASE_URL="postgresql+psycopg://${OWNER}_owner:${OWNER}_owner@localhost:5432/${OWNER}"; fi
           alembic upgrade head && alembic check
-        env: { MIGRATION_URL: "${{ matrix.migration_url }}" }
+        env: { OWNER: "${{ matrix.owner }}" }
       - run: pytest -q
-  website:
-    name: website
+  gateway:
+    name: api-gateway
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: apps/web } }
+    defaults: { run: { working-directory: api-gateway } }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: "api-gateway/requirements*.txt" }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest -q
+  web:
+    name: web-portals
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web-portals } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { package_json_file: web-portals/package.json }
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run build
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web-portals/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm build
         env: { NEXT_PUBLIC_LIVE: "1" }
+  mobile:
+    name: mobile-app
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile-app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: "3.50.4", cache: true }
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      - run: flutter test

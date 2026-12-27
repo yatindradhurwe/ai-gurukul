@@ -6,3 +6,4 @@
 .autodeploy-port
 node_modules/
 __pycache__/
+.venv/
