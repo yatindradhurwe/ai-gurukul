@@ -3,11 +3,12 @@
 | File | What it does |
 |---|---|
 | `docker-compose.yml` | Every part on one computer, for development. The one in the top folder includes it, so run `docker compose` from there |
+| [`server/`](server/README.md) | Every part on one public server, in production mode, with HTTPS and email. Start here for AWS |
 | `postgres/init-db.sql` | Adds the databases and logins that are missing. Safe to run again |
 
 With an AI key, Joy answers in ai-service: set `ANTHROPIC_API_KEY` in the terminal, or in a file `.env` in this folder, before `docker compose up`.
 
-## On a server
+## On a server, without Docker
 
 1. PostgreSQL 16. `postgres/init-db.sql` makes the databases and logins. Change its passwords first.
 2. In each of the six services: `pip install -r requirements.txt`, then `alembic upgrade head`. Then in `core-service`: `python -m app.seed --admin "Name" --phone 98XXXXXXXX` makes the first super admin.

@@ -1,0 +1,160 @@
+# Every part of the platform on one public server, for example one EC2 machine. The steps are in README.md.
+# Only Caddy (ports 80 and 443) is open to the internet. Settings and passwords come from .env, which setup.sh makes.
+name: ai-gurukul
+
+x-common: &common
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+x-service-env: &service-env
+  ENVIRONMENT: production
+  CORE_URL: http://core:8001
+  WEB_URL: https://${DOMAIN}
+  ALLOWED_ORIGINS: https://${DOMAIN}
+  SERVICE_TOKEN: ${SERVICE_TOKEN}
+  # The gateway is the one proxy a service trusts.
+  TRUSTED_PROXY_COUNT: 1
+x-needs-db: &needs-db
+  db-setup: { condition: service_completed_successfully }
+# One image holds all nine websites. APP says which one a container runs.
+x-web: &web
+  <<: *common
+  image: ai-gurukul-web
+  depends_on: [gateway]
+x-web-env: &web-env
+  API_GATEWAY_URL: http://gateway:8000
+
+services:
+  caddy: # the only door: gets the HTTPS certificate and passes visitors to the host website
+    <<: *common
+    image: caddy:2
+    environment: { DOMAIN: "${DOMAIN}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data", "caddy-config:/config"]
+    ports: ["80:80", "443:443"]
+    depends_on: [web-shell]
+
+  # Data
+  db:
+    <<: *common
+    image: postgres:16
+    environment: { POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"], interval: 3s, retries: 30 }
+  db-setup: # adds the databases and logins that are missing, gives every login the real password, then stops
+    image: postgres:16
+    environment: { PGPASSWORD: "${DB_PASSWORD}" }
+    volumes: ["../postgres/init-db.sql:/init-db.sql:ro", "./passwords.sql:/passwords.sql:ro"]
+    command: psql -h db -U postgres -q -v ON_ERROR_STOP=1 -v pw=${DB_PASSWORD} -f /init-db.sql -f /passwords.sql
+    depends_on: { db: { condition: service_healthy } }
+
+  # Services
+  message-bridge: # sends sign-in codes and invites by email
+    <<: *common
+    build: ./message-bridge
+    environment:
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      MAIL_FROM: ${MAIL_FROM}
+      WEB_URL: https://${DOMAIN}
+  core:
+    <<: *common
+    build: ../../core-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://core_app:${DB_PASSWORD}@db:5432/core
+      SCHOOL_SERVICE_URL: http://school:8002
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
+      MESSAGE_BACKEND: webhook
+      MESSAGE_WEBHOOK_URL: http://message-bridge:8010/
+    command: sh -c "alembic upgrade head && python -m app.seed && exec uvicorn app.main:app --host 0.0.0.0 --port 8001"
+    depends_on: *needs-db
+  school:
+    <<: *common
+    build: ../../school-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://school_app:${DB_PASSWORD}@db:5432/school
+      MIGRATION_DATABASE_URL: postgresql+psycopg://school_owner:${DB_PASSWORD}@db:5432/school
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8002"
+    depends_on: *needs-db
+  learning:
+    <<: *common
+    build: ../../learning-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://learning_app:${DB_PASSWORD}@db:5432/learning
+      MIGRATION_DATABASE_URL: postgresql+psycopg://learning_owner:${DB_PASSWORD}@db:5432/learning
+      SCHOOL_URL: http://school:8002
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8003"
+    depends_on: *needs-db
+  ai:
+    <<: *common
+    build: ../../ai-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://ai_app:${DB_PASSWORD}@db:5432/ai
+      MIGRATION_DATABASE_URL: postgresql+psycopg://ai_owner:${DB_PASSWORD}@db:5432/ai
+      # Without a key the tutor answers "not connected yet". Everything else works.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8004"
+    depends_on: *needs-db
+  notification:
+    <<: *common
+    build: ../../notification-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://notification_app:${DB_PASSWORD}@db:5432/notification
+      MIGRATION_DATABASE_URL: postgresql+psycopg://notification_owner:${DB_PASSWORD}@db:5432/notification
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8005"
+    depends_on: *needs-db
+  marketplace:
+    <<: *common
+    build: ../../marketplace-service
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://marketplace_app:${DB_PASSWORD}@db:5432/marketplace
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8006"
+    depends_on: *needs-db
+  gateway:
+    <<: *common
+    build: ../../api-gateway
+    environment:
+      ENVIRONMENT: production
+      CORE_URL: http://core:8001
+      SCHOOL_URL: http://school:8002
+      LEARNING_URL: http://learning:8003
+      AI_URL: http://ai:8004
+      NOTIFICATIONS_URL: http://notification:8005
+      MARKETPLACE_URL: http://marketplace:8006
+      TRUSTED_PROXY_COUNT: 1 # Caddy
+    depends_on: { core: { condition: service_healthy }, school: { condition: service_healthy } }
+
+  # Websites: the host, then the portals it loads
+  web-shell:
+    <<: *web
+    build:
+      context: ../../web-portals
+      args: { NEXT_PUBLIC_LIVE: "1", NEXT_PUBLIC_HOST_URL: "https://${DOMAIN}" }
+    environment:
+      <<: *web-env
+      APP: shell
+      PORT: 3000
+      SCHOOL_ADMIN_URL: http://web-school-admin:3001
+      TEACHER_PORTAL_URL: http://web-teacher-portal:3002
+      STUDENT_PORTAL_URL: http://web-student-portal:3003
+      PARENT_PORTAL_URL: http://web-parent-portal:3004
+      PRINCIPAL_PORTAL_URL: http://web-principal-portal:3005
+      MARKETPLACE_URL: http://web-marketplace:3006
+      INTERNAL_OPS_URL: http://web-internal-ops:3007
+      GOVERNMENT_PORTAL_URL: http://web-government-portal:3008
+  web-school-admin: { <<: *web, environment: { <<: *web-env, APP: school-admin, PORT: 3001 } }
+  web-teacher-portal: { <<: *web, environment: { <<: *web-env, APP: teacher-portal, PORT: 3002 } }
+  web-student-portal: { <<: *web, environment: { <<: *web-env, APP: student-portal, PORT: 3003 } }
+  web-parent-portal: { <<: *web, environment: { <<: *web-env, APP: parent-portal, PORT: 3004 } }
+  web-principal-portal: { <<: *web, environment: { <<: *web-env, APP: principal-portal, PORT: 3005 } }
+  web-marketplace: { <<: *web, environment: { <<: *web-env, APP: marketplace, PORT: 3006 } }
+  web-internal-ops: { <<: *web, environment: { <<: *web-env, APP: internal-ops, PORT: 3007 } }
+  web-government-portal: { <<: *web, environment: { <<: *web-env, APP: government-portal, PORT: 3008 } }
+
+volumes: { db: {}, caddy-data: {}, caddy-config: {} }
