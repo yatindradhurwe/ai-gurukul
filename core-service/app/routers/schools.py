@@ -34,7 +34,7 @@ from ..models import (
     StudentProfile,
     User,
 )
-from ..people import find_role, invite, tell_invited
+from ..people import contact, find_role, invite, shared_users, tell_invited
 from ..records import audit, emit
 
 router = APIRouter(prefix="/v1", tags=["Schools"])
@@ -421,9 +421,11 @@ def change_school(school_id: UUID, body: SchoolPatch, me: Annotated[Principal, c
 def school_people(school_id: UUID, me: Annotated[Principal, can("users.view")], db: Db) -> list[dict]:
     """Admins, principal and office staff of one school."""
     get_school(db, me, school_id)
-    rows = db.scalars(select(Membership).join(User).where(Membership.school_id == school_id).order_by(User.name))
+    rows = db.scalars(select(Membership).join(User).where(Membership.school_id == school_id).order_by(User.name)).all()
+    shared = shared_users(db, me, [m.user_id for m in rows])
     return [{"userId": str(m.user_id), "membershipId": str(m.id), "name": m.user.name, "role": m.role.key,
-             "roleName": m.role.name, "status": m.user.status, "phone": m.user.phone, "email": m.user.email}
+             "roleName": m.role.name, "status": m.user.status, "phone": contact(m.user.phone, m.user_id in shared),
+             "email": contact(m.user.email, m.user_id in shared)}
             for m in rows if m.role.key in ("school_admin", "principal", "accountant") or not m.role.is_standard]
 
 

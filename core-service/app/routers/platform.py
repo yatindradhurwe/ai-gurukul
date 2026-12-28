@@ -20,6 +20,7 @@ from ..models import (
     User,
     UserSession,
 )
+from ..people import contact, shared_users, user_matches
 from .schools import RENEWAL_DAYS, SchoolOut, schools_out, shown_status
 
 router = APIRouter(prefix="/v1", tags=["Platform"])
@@ -120,8 +121,10 @@ def search(me: Me, db: Db, q: str) -> list[Hit]:
         for s in db.scalars(select(School).where(or_(School.name.ilike(like(q)), School.code.ilike(like(q)))).limit(8)):
             out.append(Hit(kind="school", id=str(s.id), title=s.name, sub=f"{s.district} · {shown_status(s)}"))
     if me.can("users.view"):
-        stmt = select(User).where(or_(User.name.ilike(like(q)), User.phone.ilike(like(q)), User.email.ilike(like(q))))
+        stmt = select(User).where(user_matches(me, q))
         if not me.is_platform:
             stmt = stmt.where(User.id.in_(select(Membership.user_id).where(Membership.school_id == me.school_id)))
-        out += [Hit(kind="user", id=str(u.id), title=u.name, sub=u.phone or u.email or "") for u in db.scalars(stmt.limit(8))]
+        users = list(db.scalars(stmt.limit(8)))
+        shared = shared_users(db, me, [u.id for u in users])
+        out += [Hit(kind="user", id=str(u.id), title=u.name, sub=contact(u.phone or u.email, u.id in shared) or "") for u in users]
     return out

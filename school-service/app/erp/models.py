@@ -448,4 +448,5 @@ class OutboxEvent(Base):
     at: Mapped[datetime] = mapped_column(default=now)
 
 
-NO_POLICY = {"audit_outbox", "outbox_events"}
+# Their policy also lets the service itself in, when it opens the database without a school (relay, events).
+OUTBOXES = {"audit_outbox", "outbox_events"}

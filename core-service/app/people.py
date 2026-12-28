@@ -2,10 +2,11 @@
 
 from uuid import UUID
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import ColumnElement, or_, select
+from sqlalchemy.orm import Session, aliased
 
 from . import messaging
+from .api import like
 from .config import get_settings
 from .deps import Principal
 from .errors import ApiError
@@ -17,6 +18,32 @@ from .records import audit, emit
 SENSITIVE = {
     "approvals.decide", "roles.manage", "users.manage", "school.settings", "staff.salary", "certificates.manage",
 }
+
+
+def belongs_elsewhere(school_id: UUID | None) -> ColumnElement[bool]:
+    """True for a user who also has a role outside this school."""
+    m = aliased(Membership)
+    return select(m.id).where(m.user_id == User.id, m.school_id.is_distinct_from(school_id)).correlate(User).exists()
+
+
+def shared_users(db: Session, me: Principal, user_ids: list[UUID]) -> set[UUID]:
+    """Those whose phone and email the caller sees only in part. A school can add anyone by phone or email, so it must
+    not learn the other contact details that person gave to another school."""
+    if me.is_platform:
+        return set()
+    return set(db.scalars(select(User.id).where(User.id.in_(user_ids), belongs_elsewhere(me.school_id))))
+
+
+def contact(value: str | None, shared: bool) -> str | None:
+    return messaging.mask(value) if value and shared else value
+
+
+def user_matches(me: Principal, q: str) -> ColumnElement[bool]:
+    """Search by name, phone or email. Hidden contact details are not searched, or they could be guessed piece by piece."""
+    by_contact = or_(User.phone.ilike(like(q)), User.email.ilike(like(q)))
+    if not me.is_platform:
+        by_contact &= ~belongs_elsewhere(me.school_id)
+    return or_(User.name.ilike(like(q)), by_contact)
 
 
 def find_role(db: Session, key: str, school_id: UUID | None) -> Role:

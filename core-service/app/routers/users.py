@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter
 from pydantic import Field
-from sqlalchemy import exists, or_, select
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from ..api import Api, ApiIn, Email, Limit, Page, Phone, like, now, paginate
@@ -13,7 +13,17 @@ from ..catalogue import PERMISSIONS, PLATFORM_ONLY
 from ..deps import Db, Principal, can
 from ..errors import ApiError, not_found
 from ..models import Membership, Role, RolePermission, School, User, UserSession
-from ..people import SENSITIVE, add_membership, check_may_grant, find_role, invite, tell_invited
+from ..people import (
+    SENSITIVE,
+    add_membership,
+    check_may_grant,
+    contact,
+    find_role,
+    invite,
+    shared_users,
+    tell_invited,
+    user_matches,
+)
 from ..records import audit, emit
 from .auth import end_sessions
 from .me import MembershipOut, membership_out
@@ -96,15 +106,16 @@ def role_out(r: Role) -> RoleOut:
 
 
 def users_out(db: Session, me: Principal, rows: list[User]) -> list[UserOut]:
-    """School staff never see a person's roles in other schools."""
+    """School staff never see a person's roles in other schools, nor the full contacts of someone shared with others."""
     q = select(Membership).where(Membership.user_id.in_([u.id for u in rows]))
     if not me.is_platform:
         q = q.where(Membership.school_id == me.school_id)
     by: dict[UUID, list] = {}
     for m in db.scalars(q):
         by.setdefault(m.user_id, []).append(membership_out(m))
-    keys = ("id", "name", "phone", "email", "status", "two_step", "last_sign_in_at")
-    return [UserOut(**{k: getattr(u, k) for k in keys}, memberships=by.get(u.id, [])) for u in rows]
+    keys, shared = ("id", "name", "status", "two_step", "last_sign_in_at"), shared_users(db, me, [u.id for u in rows])
+    return [UserOut(**{k: getattr(u, k) for k in keys}, phone=contact(u.phone, u.id in shared), email=contact(u.email, u.id in shared),
+                    memberships=by.get(u.id, [])) for u in rows]
 
 
 def _get(db: Session, me: Principal, user_id: UUID) -> User:
@@ -150,7 +161,7 @@ def list_users(me: Viewer, db: Db, q: str = "", role: str = "", school_id: UUID 
         scope.append(Membership.role_id.in_(select(Role.id).where(Role.key.not_in(["student", "parent", "learner"]))))
     stmt = select(User).where(exists().where(*scope))
     if q:
-        stmt = stmt.where(or_(User.name.ilike(like(q)), User.phone.ilike(like(q)), User.email.ilike(like(q))))
+        stmt = stmt.where(user_matches(me, q))
     if status:
         stmt = stmt.where(User.status == status)
     rows, nxt, total = paginate(db, stmt, [User.name, User.id], cursor, limit)

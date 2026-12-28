@@ -21,7 +21,7 @@ Made from the code: [docs/api.md](docs/api.md), [docs/database.md](docs/database
 
 ## Keeping schools apart
 
-The school comes only from the signed-in session. `school_session()` in `app/db.py` tells PostgreSQL which school it is, and row-level security hides every other school's rows, even if a query forgets a filter. The app signs in as `ai_app`, which cannot switch this off; tables are made by `ai_owner`.
+The school comes only from the signed-in session. `school_session()` in `app/db.py` tells PostgreSQL which school it is, and row-level security hides every other school's rows, even if a query forgets a filter. The app signs in as `ai_app`, which cannot switch this off; tables are made by `ai_owner`. `audit_outbox` and `outbox_events` have their own rule (`own_school_or_service`): a request sees only its school, and the service itself, which opens the database without a school for the relay, sees all rows.
 
 **Every new table with school data** needs the `Tenant` mixin and, in its migration, `ENABLE` and `FORCE ROW LEVEL SECURITY`, the `own_school` policy and a grant. Copy the loop in `0001_first_tables.py`.
 

@@ -51,7 +51,7 @@ This is the most important rule here. There are three layers:
 
 1. The school comes only from the signed-in session. No endpoint takes a school id from the browser.
 2. `school_session(school_id)` sets `app.school_id` for the transaction. Always open the database that way.
-3. PostgreSQL row-level security (`own_school` policy) hides every other school's rows, even if a query forgets a filter. The app signs in as `school_app`, which cannot switch this off.
+3. PostgreSQL row-level security (`own_school` policy) hides every other school's rows, even if a query forgets a filter. The app signs in as `school_app`, which cannot switch this off. `audit_outbox` and `outbox_events` have their own rule (`own_school_or_service`): a request sees only its school, and the service itself, which opens the database without a school for the relay and `/v1/internal/events`, sees all rows.
 
 **Every new table with school data** needs the `Tenant` mixin and, in its migration, `ENABLE` and `FORCE ROW LEVEL SECURITY`, the `own_school` policy and a grant to `school_app`. Copy the loop in `0001_first_tables.py`. `tests/test_isolation.py` fails when a table has no policy.
 

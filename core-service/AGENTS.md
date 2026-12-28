@@ -32,7 +32,7 @@ After changing an endpoint or a table run `python scripts/export_docs.py`. CI fa
 | `app/db.py` | Database connection |
 | `app/models.py` | All tables |
 | `app/deps.py` | Who is calling (`Principal`), `can("permission")`, client address |
-| `app/people.py` | Find or create a user, give a role, `check_may_grant`, invitations |
+| `app/people.py` | Find or create a user, give a role, `check_may_grant`, invitations, what a school may see of a shared person |
 | `app/records.py` | `audit()` and `emit()` |
 | `app/security.py` | Password hashing, tokens, keys |
 | `app/messaging.py` | Sends codes and invitations (log or webhook) |
@@ -52,6 +52,8 @@ After changing an endpoint or a table run `python scripts/export_docs.py`. CI fa
 ## How it works
 
 **Accounts and roles.** A `User` is one person, found by phone or email. A `Membership` joins a user to a role, in one school or none (Kwark staff, learners). A session has one active membership; `/v1/me/switch` changes it. Standard roles have `school_id` empty. When a school edits a standard role it gets its own copy.
+
+**Keeping schools apart.** This database has no row-level security: sign-in works before a school is known, and one person may belong to several schools. The filters in the code are the only wall, so every query for school staff needs `me.need_school(...)` or a filter on `me.school_id`, and a case in `tests/test_isolation.py`. When a person also belongs elsewhere, school staff see their phone and email only in part (`shared_users`, `contact`) and cannot search by them. `staff/left` ends only the sessions at that school.
 
 **Permissions.** Code always asks for a permission, never for a role name: `can("schools.manage")` on the endpoint or `me.need("…")` inside. Permissions in `PLATFORM_ONLY` can never be given to school roles. Nobody can give a right they do not hold (`check_may_grant`).
 

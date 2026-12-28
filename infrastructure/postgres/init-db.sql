@@ -1,7 +1,8 @@
 -- Databases and logins for development. Safe to run again: it only adds what is missing.
 -- In production make these by hand with real passwords.
 -- <service>_owner owns the tables; <service>_app is what the service signs in as, so row-level security applies to it.
--- core and marketplace keep no school-by-school tables, so one login is enough there.
+-- core works across schools (sign-in, one person in several schools) and marketplace has no schools, so they have no row-level
+-- security and one login each. In core the filters in the code keep schools apart, see core-service/tests/test_isolation.py.
 SELECT 'CREATE ROLE core_app LOGIN PASSWORD ''core_app''' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'core_app') \gexec
 SELECT 'CREATE DATABASE core OWNER core_app' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'core') \gexec
 SELECT 'CREATE DATABASE core_test OWNER core_app' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'core_test') \gexec

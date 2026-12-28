@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends
 from pydantic import Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from ..api import Api, ApiIn, Email, Phone, now
@@ -20,6 +20,7 @@ from ..models import (
     School,
     StudentProfile,
     User,
+    UserSession,
 )
 from ..people import add_membership, find_or_create, find_role
 from ..records import audit, emit
@@ -275,11 +276,15 @@ def add_staff(body: StaffIn, db: Db) -> StaffOut:
 @router.post("/staff/left", status_code=204)
 def staff_left(body: StaffLeft, db: Db) -> None:
     """Takes away every staff role in this school. Being a parent here, or staff elsewhere, stays."""
+    # Before the roles go: a session forgets which role it used once that role is deleted.
+    db.execute(update(UserSession).where(
+        UserSession.user_id == body.user_id, UserSession.revoked_at.is_(None),
+        UserSession.membership_id.in_(select(Membership.id).where(Membership.school_id == body.school_id)),
+    ).values(revoked_at=now()))
     for m in db.scalars(select(Membership).where(Membership.user_id == body.user_id, Membership.school_id == body.school_id)):
         if m.role.key not in ("parent", "student"):
             emit(db, "membership.changed.v1", m.school_id, userId=str(m.user_id), role=m.role.key, change="removed")
             db.delete(m)
-    end_sessions(db, body.user_id)
     audit(db, None, "staff.access_removed", "user", body.user_id, body.school_id)
     db.commit()
 
